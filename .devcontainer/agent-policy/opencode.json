@@ -2,6 +2,8 @@
   "$schema": "https://opencode.ai/config.json",
   "model": "arcai/agent:code",
   "share": "disabled",
+  "autoupdate": false,
+  "enabled_providers": ["arcai"],
   "provider": {
     "arcai": {
       "name": "ARC-AI",

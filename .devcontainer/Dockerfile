@@ -22,6 +22,16 @@ COPY agent-policy/claude.strict.json /etc/claude-code/managed-settings.json
 RUN chown root:root /etc/claude-code /etc/claude-code/managed-settings.json \
  && chmod 755 /etc/claude-code && chmod 644 /etc/claude-code/managed-settings.json
 
+# opencode policy: provider, models and strict permissions, merged into opencode's
+# managed config (highest precedence), root-owned like Claude Code's.
+COPY agent-policy/opencode.json agent-policy/opencode.strict.json /tmp/opencode-policy/
+RUN mkdir -p /etc/opencode \
+ && jq -s '.[0] * .[1]' /tmp/opencode-policy/opencode.json /tmp/opencode-policy/opencode.strict.json \
+      > /etc/opencode/opencode.json \
+ && rm -rf /tmp/opencode-policy \
+ && chown -R root:root /etc/opencode \
+ && chmod 755 /etc/opencode && chmod 644 /etc/opencode/opencode.json
+
 # Folders that get a volume mounted on them must exist and belong to node first, or
 # Docker creates them owned by root. Parents (.local, .config) too, for the same reason.
 RUN mkdir -p /home/node/.claude \

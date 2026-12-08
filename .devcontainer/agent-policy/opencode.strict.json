@@ -1,0 +1,76 @@
+{
+  "permission": {
+    "edit": {
+      "*": "ask",
+      "/tmp/*": "allow",
+      "*.git/hooks/*": "deny",
+      "*.git/config": "deny"
+    },
+    "read": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "*.env.example": "allow"
+    },
+    "external_directory": {
+      "*": "ask",
+      "/tmp/*": "allow"
+    },
+    "bash": {
+      "*": "ask",
+      "npm run dev": "allow",
+      "npm run build": "allow",
+      "npm run lint": "allow",
+      "npm run typecheck": "allow",
+      "npx vitest run *": "allow",
+
+      "git status *": "allow",
+      "git diff *": "allow",
+      "git log *": "allow",
+      "git show *": "allow",
+      "git grep *": "allow",
+      "git blame *": "allow",
+      "git ls-files *": "allow",
+      "git rev-parse *": "allow",
+      "git branch --show-current": "allow",
+      "git branch -a": "allow",
+      "git branch -vv": "allow",
+      "git remote -v": "allow",
+      "git stash list": "allow",
+
+      "node -v": "allow",
+      "npm -v": "allow",
+      "npm ls *": "allow",
+      "npm view *": "allow",
+      "npm query *": "allow",
+      "npm outdated": "allow",
+      "npm audit": "allow",
+      "npm audit --json": "allow",
+      "npm audit --omit=dev": "allow",
+      "npm audit --omit=dev --json": "allow",
+      "npm config get *": "allow",
+      "npm config ls": "allow",
+      "npm config ls -l": "allow",
+
+      "ls *": "allow",
+      "cat *": "allow",
+      "head *": "allow",
+      "tail *": "allow",
+      "wc *": "allow",
+      "grep *": "allow",
+      "rg *": "allow",
+      "jq *": "allow",
+      "diff *": "allow",
+      "cmp *": "allow",
+      "column *": "allow",
+      "stat *": "allow",
+      "file *": "allow",
+      "which *": "allow",
+      "dig *": "allow",
+
+      "git config *": "deny"
+    },
+    "webfetch": "ask",
+    "websearch": "ask"
+  }
+}

@@ -16,6 +16,10 @@
     "DEVCONTAINER_FIREWALL_OPEN_WEB": "${localEnv:DEVCONTAINER_FIREWALL_OPEN_WEB:0}",
     // Per-person extra domains (project domains are in allowed-domains.txt)
     "DEVCONTAINER_FIREWALL_EXTRA_DOMAINS": "${localEnv:DEVCONTAINER_FIREWALL_EXTRA_DOMAINS}",
+    // opencode: ignore the repo's opencode.json, .opencode/ and its plugins (0 = allow them)
+    "OPENCODE_DISABLE_PROJECT_CONFIG": "${localEnv:DEVCONTAINER_OPENCODE_DISABLE_PROJECT_CONFIG:1}",
+    "OPENCODE_DISABLE_MODELS_FETCH": "1",
+    "OPENCODE_DISABLE_AUTOUPDATE": "1",
     "PUPPETEER_SKIP_DOWNLOAD": "true",
     "PUPPETEER_EXECUTABLE_PATH": "/usr/bin/chromium",
     // VSCode expects IPV4 for port forwarding
