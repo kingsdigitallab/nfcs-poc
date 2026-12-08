@@ -19,7 +19,7 @@ WORKDIR /app
 # system Chromium and sets the same flag).
 ENV PUPPETEER_SKIP_DOWNLOAD=true
 
-COPY package*.json ./
+COPY package*.json .npmrc ./
 RUN npm ci
 
 COPY . .
@@ -63,7 +63,7 @@ ENV NODE_ENV=production
 WORKDIR /app
 
 # Install production dependencies only
-COPY package*.json ./
+COPY package*.json .npmrc ./
 RUN npm ci --omit=dev
 
 # Copy built frontend and server, owned by `node` at copy time. Setting
