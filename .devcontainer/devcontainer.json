@@ -27,8 +27,9 @@
     // VSCode expects IPV4 for port forwarding
     "NODE_OPTIONS": "--dns-result-order=ipv4first" 
   },
-  // Firewall goes up before anything is installed, and again on every start
-  "postCreateCommand": "sudo /opt/firewall/init-firewall.sh && npm ci && npm install -g opencode-ai",
+  // Firewall goes up before anything is installed, and again on every start.
+  // opencode is pinned: its config handling (see agent-policy/) was checked on this version.
+  "postCreateCommand": "sudo /opt/firewall/init-firewall.sh && npm ci && npm install -g opencode-ai@1.19.6",
   "postStartCommand": "sudo /opt/firewall/init-firewall.sh && sudo /opt/agent-policy/apply-agent-policy.sh",
   "waitFor": "postStartCommand",
   "mounts": [
