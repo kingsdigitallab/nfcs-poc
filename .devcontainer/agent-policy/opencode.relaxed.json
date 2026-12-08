@@ -1,0 +1,22 @@
+{
+  "permission": {
+    "edit": {
+      "*": "allow",
+      "*.git/hooks/*": "deny",
+      "*.git/config": "deny"
+    },
+    "read": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "*.env.example": "allow"
+    },
+    "external_directory": "allow",
+    "bash": {
+      "*": "allow",
+      "git config *": "deny"
+    },
+    "webfetch": "allow",
+    "websearch": "allow"
+  }
+}

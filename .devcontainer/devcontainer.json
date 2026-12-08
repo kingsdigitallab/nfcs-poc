@@ -16,6 +16,8 @@
     "DEVCONTAINER_FIREWALL_OPEN_WEB": "${localEnv:DEVCONTAINER_FIREWALL_OPEN_WEB:0}",
     // Per-person extra domains (project domains are in allowed-domains.txt)
     "DEVCONTAINER_FIREWALL_EXTRA_DOMAINS": "${localEnv:DEVCONTAINER_FIREWALL_EXTRA_DOMAINS}",
+    // 1 = relaxed coding-agent policy for Claude Code and opencode (see README)
+    "DEVCONTAINER_AGENT_RELAXED": "${localEnv:DEVCONTAINER_AGENT_RELAXED:0}",
     // opencode: ignore the repo's opencode.json, .opencode/ and its plugins (0 = allow them)
     "OPENCODE_DISABLE_PROJECT_CONFIG": "${localEnv:DEVCONTAINER_OPENCODE_DISABLE_PROJECT_CONFIG:1}",
     "OPENCODE_DISABLE_MODELS_FETCH": "1",
@@ -27,7 +29,7 @@
   },
   // Firewall goes up before anything is installed, and again on every start
   "postCreateCommand": "sudo /opt/firewall/init-firewall.sh && npm ci && npm install -g opencode-ai",
-  "postStartCommand": "sudo /opt/firewall/init-firewall.sh",
+  "postStartCommand": "sudo /opt/firewall/init-firewall.sh && sudo /opt/agent-policy/apply-agent-policy.sh",
   "waitFor": "postStartCommand",
   "mounts": [
     // Claude login, settings and chats
