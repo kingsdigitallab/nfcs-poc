@@ -13,13 +13,17 @@ Node 24 with Claude Code and opencode, behind an outbound firewall.
   as below. In both, SSH and every non-web port are blocked, DNS goes only to the container's
   resolver, IPv6 is closed, and the Docker host is unreachable.
 - **The firewall fails closed.** If setup fails, the container is left with no network at all.
-- **`sudo` only runs the firewall script.** Nothing in the container can change the firewall.
-- **Claude Code's claude.ai connectors are off** (Google Drive, Gmail, Calendar, Claude Docs).
-  They run on Anthropic's servers, so the firewall cannot stop them creating or sharing
-  documents. The policy is `managed-settings.json`, installed root-owned at
-  `/etc/claude-code/` — the highest-precedence settings, which no user or project setting
-  (and no agent) can override. It applies in this container only: to remove the connectors
-  everywhere, disconnect them in your claude.ai account settings.
+- **`sudo` only runs the firewall and agent-policy scripts.** Nothing in the container can
+  change the firewall or the agent policy.
+- **Coding agents run under a policy they cannot change** (`agent-policy/`), strict by
+  default — see [Coding-agent modes](#coding-agent-modes). It is installed root-owned as
+  Claude Code's managed settings (`/etc/claude-code/managed-settings.json`) and opencode's
+  managed config (`/etc/opencode/opencode.json`): the highest-precedence settings, which
+  no user or project setting (and no agent) can override.
+- **Claude Code's claude.ai connectors are off** in both modes (Google Drive, Gmail,
+  Calendar, Claude Docs). They run on Anthropic's servers, so the firewall cannot stop them
+  creating or sharing documents. This applies in this container only: to remove the
+  connectors everywhere, disconnect them in your claude.ai account settings.
 - **`.devcontainer/` is read-only inside the container.** Edit it from the host, then rebuild.
 
 ## Firewall modes
@@ -53,6 +57,36 @@ Risks you accept in this mode:
 - Use it only once you trust the code in the workspace, and keep live secrets out of the
   checkout.
 
+## Coding-agent modes
+
+One setting covers both Claude Code and opencode. It is independent of the firewall
+modes: choose each on its own.
+
+### Strict (default)
+
+- Agents **ask before** editing files or running commands, except a list of read-only
+  ones (`git status`/`diff`/`log`, `npm ls`/`audit`, `grep`, `cat` and so on) and the
+  project's dev, build, lint, typecheck and test commands.
+- Claude Code's "skip all permissions" mode (`--dangerously-skip-permissions`) is off.
+- Reads and edits in `/tmp` are allowed; anywhere else outside the project asks (opencode)
+  or is blocked (Claude Code).
+
+### Relaxed: `DEVCONTAINER_AGENT_RELAXED=1`
+
+- Claude Code's skip-permissions mode is available, and npm, npx and node commands run
+  without asking. opencode allows everything without asking.
+- **Still blocked in both modes:** reading `.env` files and Claude's login, editing
+  `.git/hooks` or `.git/config`, `git config`, MCP servers, plugins and hooks from
+  anywhere but this policy, and the claude.ai connectors. 
+
+Risks you accept in this mode:
+
+- **No one reviews what the agent does.** A prompt injection in the code being reviewed
+  (a comment, a README, a test fixture) can make the agent run anything the container can.
+- **With the open-web firewall as well, it can also send anything anywhere.** Relaxed
+  agents plus `DEVCONTAINER_FIREWALL_OPEN_WEB=1` is the least protected combination; use it
+  only for code you trust.
+
 ## Per-user settings
 
 Pass them on the command line when you open VS Code, so they apply to that launch only
@@ -62,7 +96,11 @@ and never sit in your shell. Quit VS Code fully first then run **Dev Containers:
 DEVCONTAINER_FIREWALL_OPEN_WEB=1 code .                  # relaxed mode (see above)
 DEVCONTAINER_FIREWALL_ALLOW_GITHUB=1 code .              # allow GitHub (HTTPS and SSH), e.g. to push
 DEVCONTAINER_FIREWALL_EXTRA_DOMAINS="gitlab.com api.openai.com" code .  # extra domains, space- or comma-separated
+DEVCONTAINER_AGENT_RELAXED=1 code .                      # relaxed coding-agent policy (see above)
+DEVCONTAINER_OPENCODE_DISABLE_PROJECT_CONFIG=0 code .    # let opencode use the repo's own opencode config
 ```
+
+Settings combine: `DEVCONTAINER_FIREWALL_ALLOW_GITHUB=1 DEVCONTAINER_AGENT_RELAXED=1 code .`
 
 On Windows PowerShell: `$env:DEVCONTAINER_FIREWALL_OPEN_WEB=1; code .` (applies to that
 terminal session).
@@ -91,17 +129,28 @@ so a misused credential can only push branches.
 
 ## opencode
 
-The project's `opencode.json` (repo root) sets up the provider, its models and the default
-model, with no key in it. Each person only adds their own key: run `opencode auth login`,
-choose **Other**, enter the provider ID used in `opencode.json` (`arcai`), and paste the
-key. opencode stores it in plain text in
+`agent-policy/opencode.json` sets up the provider, its models and the default model, with
+no key in it; the mode's permissions (`opencode.strict.json` or `opencode.relaxed.json`)
+are merged into it. Sharing, update checks and the model-list download are off, and only
+this provider is enabled.
+
+By default opencode **ignores the repository's own `opencode.json`, `.opencode/` folder and
+its plugins** (`OPENCODE_DISABLE_PROJECT_CONFIG`): a plugin there is code that runs as soon
+as opencode starts, which matters when reviewing someone else's code. Set
+`DEVCONTAINER_OPENCODE_DISABLE_PROJECT_CONFIG=0` to allow them.
+
+opencode is pinned (`postCreateCommand`): its config handling was checked on that version,
+so re-check `agent-policy/` before upgrading it.
+
+Each person only adds their own key: run `opencode auth login`, choose **Other**, enter
+the provider ID `arcai`, and paste the key. opencode stores it in plain text in
 `~/.local/share/opencode/auth.json`, on the `opencode-data-<id>` volume: it survives
 rebuilds, is never in the project folder (so cannot be committed), and is removed with the
 volume (`docker volume rm opencode-data-<id>`).
 
 Anything running in the container can read it, agents included. Prefer a key you can
 budget-cap and revoke. Personal opencode settings go in `~/.config/opencode/opencode.jsonc`
-on the config volume; they are merged with the project's `opencode.json`.
+on the config volume; the agent policy overrides them where they overlap.
 
 ## SSH agent
 
@@ -125,9 +174,13 @@ they do not resolve when the container starts.
 Inside the container:
 
 ```bash
-sudo -l                          # only /opt/firewall/init-firewall.sh
+sudo -l                          # only the firewall and agent-policy scripts
 curl -m 5 https://example.com    # fails when locked down, works with OPEN_WEB=1
+grep -c disableBypassPermissionsMode /etc/claude-code/managed-settings.json  # 1 = strict, 0 = relaxed
+opencode debug config | jq .permission.bash   # opencode's effective command rules
 ```
+
+The start-up log shows `AGENT POLICY: strict` or `AGENT POLICY: relaxed`.
 
 If npm or Claude starts failing in a long session, the service address may have changed:
 run `sudo /opt/firewall/init-firewall.sh` to refresh them.
