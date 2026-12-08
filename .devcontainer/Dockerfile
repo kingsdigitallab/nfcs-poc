@@ -18,7 +18,7 @@ RUN chown -R root:root /opt/firewall \
 # Claude Code policy: highest-precedence settings, root-owned so nothing in the container
 # (agents included) can change them. Turns off the claude.ai connectors (Drive, Gmail,
 # Calendar, Docs) — they run on Anthropic's side, so the firewall cannot stop them.
-COPY managed-settings.json /etc/claude-code/managed-settings.json
+COPY agent-policy/claude.strict.json /etc/claude-code/managed-settings.json
 RUN chown root:root /etc/claude-code /etc/claude-code/managed-settings.json \
  && chmod 755 /etc/claude-code && chmod 644 /etc/claude-code/managed-settings.json
 
