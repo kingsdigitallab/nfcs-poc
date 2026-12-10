@@ -18,6 +18,7 @@ const SERVICE_LABELS: Record<string, string> = {
   lldsSearch:      'LLDS',
   mdsSearch:       'MDS',
   nhmSearch:       'NHM',
+  mdsApiSearch:    'MDS API',
   smgSearch:       'SMG',
   vaSearch:        'V&A',
 }

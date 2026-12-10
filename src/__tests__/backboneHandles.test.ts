@@ -21,6 +21,7 @@ import { VA_CONFIG } from '../nodes/VASearchNode'
 import { SMG_CONFIG } from '../nodes/SMGSearchNode'
 import { BODLEIAN_CONFIG } from '../nodes/BodleianSearchNode'
 import { NHM_CONFIG } from '../nodes/NHMSearchNode'
+import { MDS_API_CONFIG } from '../nodes/MdsApiSearchNode'
 
 describe('backbone handle contract', () => {
   it('wirable-row offsets are byte-identical to the pre-shell components', () => {
@@ -147,5 +148,23 @@ describe('NHM config (new node — pins its serialised surface)', () => {
     expect(NHM_CONFIG.sort?.options.map(o => o.value)).toEqual(['relevance', 'year asc', 'year desc'])
     expect(NHM_CONFIG.fetchAll).toEqual({ label: 'Fetch all (up to 2,000)' })
     expect(NHM_CONFIG.cappedAmberStatus).toBe(true)
+  })
+})
+
+describe('MDS Object Search config (API node — pins its serialised surface)', () => {
+  it('writes exactly the agreed filter keys, in order, and has no apiKey row', () => {
+    expect(MDS_API_CONFIG.nodeType).toBe('mdsApiSearch')
+    expect(serialisedFilterKeys(MDS_API_CONFIG)).toEqual(['collection', 'objectName', 'licence', 'imagesOnly'])
+    expect(MDS_API_CONFIG.extraBodyRow).toBeUndefined()
+  })
+  it('single-select relevance sort, capped fetch-all, amber cap status', () => {
+    expect(MDS_API_CONFIG.queryDataKey ?? 'inlineQuery').toBe('inlineQuery')
+    expect(MDS_API_CONFIG.sort?.singleSelect).toBe(true)
+    expect(MDS_API_CONFIG.sort?.defaultValue).toBe('relevance')
+    expect(MDS_API_CONFIG.sort?.options.map(o => o.value)).toEqual([
+      'relevance', 'title:asc', 'collection:asc', 'object_production_date:asc', 'object_production_date:desc',
+    ])
+    expect(MDS_API_CONFIG.fetchAll).toEqual({ label: 'Fetch all (up to 1,000)' })
+    expect(MDS_API_CONFIG.cappedAmberStatus).toBe(true)
   })
 })

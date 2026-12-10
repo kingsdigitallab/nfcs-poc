@@ -25,6 +25,7 @@ import { runEuropeanaNode }       from './runEuropeanaNode'
 import { runARIADNENode }         from './runARIADNENode'
 import { runHSDSNode }            from './runHSDSNode'
 import { runNHMNode }             from './runNHMNode'
+import { runMdsApiNode }          from './runMdsApiNode'
 import { runSparqlNode }          from './runSparqlNode'
 import { runKCLNode }             from './runKCLNode'
 import { runKCLFieldNode }        from './runKCLFieldNode'
@@ -70,6 +71,7 @@ export const nodeRunners: Record<string, NodeRunner> = {
   ariadneSearch:     withFixture('ariadneSearch',   runARIADNENode),
   hsdsSearch:        withFixture('hsdsSearch', runHSDSNode),
   nhmSearch:         withFixture('nhmSearch',  runNHMNode),
+  mdsApiSearch:      withFixture('mdsApiSearch', runMdsApiNode),
   sparqlSearch:      withFixture('sparqlSearch', runSparqlNode),
   bodleianSearch:    withFixture('bodleianSearch',  runBodleianSearchNode),
   reconciliation:    runReconciliationNode,

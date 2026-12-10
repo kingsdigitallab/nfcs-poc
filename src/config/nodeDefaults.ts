@@ -7,6 +7,7 @@ import type { LLDSSearchNodeData }        from '../nodes/LLDSSearchNode'
 import type { ARIADNESearchNodeData }      from '../nodes/ARIADNESearchNode'
 import type { HSDSSearchNodeData }         from '../nodes/HSDSSearchNode'
 import type { NHMSearchNodeData }          from '../nodes/NHMSearchNode'
+import type { MdsApiSearchNodeData }       from '../nodes/MdsApiSearchNode'
 import type { SparqlSearchNodeData }       from '../nodes/SparqlSearchNode'
 import { buildSparqlQuery, DEFAULT_BUILDER_STATE } from '../utils/sparqlQueryBuilder'
 import type { BodleianSearchNodeData }     from '../nodes/BodleianSearchNode'
@@ -134,6 +135,17 @@ export const NODE_DEFAULTS: Record<string, (pos: XYPosition) => AppNode> = {
       useFixture: false,
       status: 'idle', statusMessage: '', results: undefined, count: 0,
     } satisfies NHMSearchNodeData,
+  }),
+  mdsApiSearch: pos => ({
+    id: newId('mdsapi'), type: 'mdsApiSearch', position: pos,
+    data: {
+      inlineQuery: '', inlineLimit: '20', fetchAll: false,
+      sort: 'relevance',
+      collection: '', objectName: '', licence: '', imagesOnly: false,
+      useFixture: false,
+      status: 'idle', statusMessage: '', results: undefined, count: 0,
+      _capped: false, _total: 0,
+    } satisfies MdsApiSearchNodeData,
   }),
   bodleianSearch: pos => ({
     id: newId('bodleian'), type: 'bodleianSearch', position: pos,

@@ -31,6 +31,7 @@ import { FieldDistributionNode }   from './FieldDistributionNode'
 import { ARIADNESearchNode }       from './ARIADNESearchNode'
 import { HSDSSearchNode }          from './HSDSSearchNode'
 import { NHMSearchNode }           from './NHMSearchNode'
+import { MdsApiSearchNode }        from './MdsApiSearchNode'
 import { BodleianSearchNode }      from './BodleianSearchNode'
 import { KCLNode }                  from './KCLNode'
 import { KCLFieldNode }             from './KCLFieldNode'
@@ -88,6 +89,7 @@ export const nodeTypes = {
   ariadneSearch:     withToolbar(ARIADNESearchNode),
   hsdsSearch:        withToolbar(HSDSSearchNode),
   nhmSearch:         withToolbar(NHMSearchNode),
+  mdsApiSearch:      withToolbar(MdsApiSearchNode),
   bodleianSearch:    withToolbar(BodleianSearchNode),
   kclNode:           withToolbar(KCLNode),
   kclField:          withToolbar(KCLFieldNode),

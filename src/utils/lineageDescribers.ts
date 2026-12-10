@@ -102,6 +102,9 @@ export const lineageDescribers: Record<string, LineageDescriber> = {
   vaSearch:        describeSearch('V&A collection'),
   lldsSearch:      describeSearch('LLDS (Oxford linguistics data)'),
   mdsSearch:       describeSearch('Museum Data Service'),
+  mdsApiSearch:    describeSearch('the Museum Data Service Object Search API', [
+    ['collection', 'Collection'], ['objectName', 'Object name'], ['licence', 'Licence'], ['imagesOnly', 'Public images only'],
+  ]),
 
   sparqlSearch: d => {
     const kw     = str(d.inlineQuery)

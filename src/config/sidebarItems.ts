@@ -111,6 +111,7 @@ export const SIDEBAR_ITEMS: SidebarItem[] = [
   { type: 'loadSavedSearch',   label: 'LoadSavedSearch',       sub: 'Replay a .nfcs.json saved search',        color: '#443a72', group: 'Disseminating', tier: 'basic' },
   // ── Experimental (alpha nodes — collapsed by default; the group appears once any item is in tier) ─
   { type: 'frameSenseSource',  label: 'FrameSenseSource',      sub: 'Load pre-processed FrameSense video shots', color: '#29394a', group: 'Experimental', tier: 'full', alpha: true },
+  { type: 'mdsApiSearch',      label: 'MDS Object Search',     sub: 'Museum Data Service — Object Search API (needs server key)', color: '#2c5a6b', group: 'Experimental', tier: 'intermediate', alpha: true },
   { type: 'sparqlSearch',      label: 'SPARQLSearch',          sub: 'Wikidata SPARQL — query builder or raw query', color: '#443a72', group: 'Experimental', tier: 'intermediate', alpha: true },
   // ── Full tier only: local Ollama inference ───────────────────────────────────
   { type: 'ollamaNode',        label: 'Ollama',                sub: 'Local LLM — file/content records',        color: '#3a3a6e', group: 'Enriching', tier: 'full' },

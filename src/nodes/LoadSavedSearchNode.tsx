@@ -48,6 +48,7 @@ const NODE_TYPE_LABELS: Record<string, string> = {
   gbifSearch:        'GBIF Search',
   lldsSearch:        'LLDS Search',
   mdsSearch:         'Museum Data Service',
+  mdsApiSearch:      'Museum Data Service',
   localFileSource:   'Local CSV File',
   localFolderSource: 'Local Folder',
 }

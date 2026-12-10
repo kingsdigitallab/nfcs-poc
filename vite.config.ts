@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config'
+import { loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import type { IncomingMessage, ServerResponse } from 'http'
 import { writeFileSync, mkdirSync, readdirSync } from 'fs'
@@ -9,7 +10,12 @@ import { join } from 'path'
 import { makeViteProxyConfig, lldsSearchMiddleware, urlProxyMiddleware, imageProxyMiddleware } from './server/proxies.mjs'
 import { exampleAuthoringMiddleware } from './server/examples.mjs'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  // Server-side secrets for the proxies (never VITE_* — those are inlined into
+  // the browser bundle). Vite does not put .env into process.env by itself.
+  process.env.MDS_API_KEY ??= loadEnv(mode, process.cwd(), 'MDS_').MDS_API_KEY ?? ''
+
+  return {
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
@@ -86,4 +92,5 @@ export default defineConfig({
       },
     },
   ],
+}
 })

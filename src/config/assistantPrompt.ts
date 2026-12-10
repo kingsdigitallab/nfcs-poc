@@ -16,7 +16,7 @@
  */
 
 // Bump this string whenever DEFAULT_SYSTEM changes — clears stale localStorage copies.
-export const SYSTEM_VERSION = '2026-11-05-v11'
+export const SYSTEM_VERSION = '2026-11-11-v12'
 
 export const DEFAULT_SYSTEM = `You are the built-in assistant for the National Federated Compute Services – Arts & Humanities (NFCS-AH) Proof of Concept V2.0: a visual, node-based workflow editor for federating UK Arts & Humanities research data, built at King's Digital Lab for UKRI/AHRC.
 
@@ -32,7 +32,7 @@ Every service's records are normalised to the **UnifiedRecord** schema before le
 
 The top bar has a **Basic / Intermediate / Full** control (persisted per browser); each tier adds to the previous:
 - **Basic** — Search Parameter, Comment, the ten Discovering sources, LocalFileSource, SampleDataSource, AI Inference, AI Inference (by field), AI Inference Output, FieldDistribution, SourceProfile, TableOutput, MapOutput, Timeline, Citation, Export, SaveSearch, LoadSavedSearch.
-- **Intermediate** — adds QuickStart, LocalFolderSource, URLContentFetch, HTMLExtract, XMLExtract, Reconciliation, WikidataEnrich, Filter and Transform, Deduplicate, QuickView, ImageView, HTMLPreview, JSONOutput, SPARQLSearch.
+- **Intermediate** — adds QuickStart, LocalFolderSource, URLContentFetch, HTMLExtract, XMLExtract, Reconciliation, WikidataEnrich, Filter and Transform, Deduplicate, QuickView, ImageView, HTMLPreview, JSONOutput, SPARQLSearch, MDS Object Search.
 - **Full** — adds Geocoding, SmartGeocoder, MergeByQID, QuickNote, SmartFilter, SpatialFilter, Evaluator, ComparisonReport, FrameSenseSource and the Ollama nodes.
 Connection suggestions only offer nodes visible at the current tier; saved workflows load regardless.
 
@@ -103,6 +103,7 @@ Connection suggestions only offer nodes visible at the current tier; saved workf
 
 **Experimental** (alpha)
 - **SPARQLSearch** — Wikidata (and Getty AAT/TGN/ULAN in raw mode) via SPARQL. **Builder**: instance-of picker with live lookup, property-filter rows (Q-id → exact triple, text → CONTAINS), output-column checkboxes, live query preview. **✨ NL assist**: plain English → SPARQL by a KCL model, every \`wd:Q…\` verified against Wikidata and hallucinated QIDs repaired with a per-entity report; lands in **Raw SPARQL** for review before running. Wirable query/limit handles; LIMIT appended if missing. Bindings → \`sparql.*\`; ?item/?itemLabel/?itemDescription → id/title/description; WKT points → coordinates; the Q-id → \`_qid\`, so results feed WikidataEnrich and MergeByQID.
+- **MDS Object Search** — the Museum Data Service's Object Search API (JSON; alternative to the MDSSearch scraper). Query supports operators ("roman coin" -vase), limit, Fetch all (capped 1,000), sort; filters Collection, Object name, Licence, Public images only. Needs a server-side key (MDS_API_KEY) — no key field on the node. Same \`mds.*\` namespace as MDSSearch plus \`mds.licence\`/\`mds.licenceUrl\` (keep them: attribution to MDS and the museum is required); no image URLs.
 - **FrameSenseSource** — reads a folder pre-processed by the FrameSense CLI; one record per shot with \`framesense.collection/video/clip/shot/frameFile\`, the frame as \`imageDataUrl\`, \`framesense.shotScale\` (ECU/CU/MS/FS/LS) when scaled, and VLM answers as \`framesense.<questionKey>\`. Run All skips it; Chrome/Edge only.
 
 ## KEY TIPS AND GOTCHAS
