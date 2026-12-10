@@ -47,6 +47,10 @@ export const NODE_PARAM_HANDLES: Record<string, ParamHandle[]> = {
     { id: 'query', label: 'query' },
     { id: 'limit', label: 'limit' },
   ],
+  mdsApiSearch: [
+    { id: 'query', label: 'query' },
+    { id: 'limit', label: 'limit' },
+  ],
   gbifSearch: [
     { id: 'q',              label: 'q (free text)'    },
     { id: 'scientificName', label: 'scientificName'   },
@@ -73,7 +77,7 @@ export const NODE_PARAM_HANDLES: Record<string, ParamHandle[]> = {
 
 const DATA_SOURCES = new Set([
   'gbifSearch', 'lldsSearch',
-  'mdsSearch', 'europeanaSearch', 'ariadneSearch', 'hsdsSearch', 'nhmSearch', 'bodleianSearch',
+  'mdsSearch', 'europeanaSearch', 'ariadneSearch', 'hsdsSearch', 'nhmSearch', 'mdsApiSearch', 'bodleianSearch',
   'smgSearch', 'vaSearch', 'localFolderSource', 'localFileSource', 'loadSavedSearch',
 ])
 
@@ -147,6 +151,7 @@ const SUGGESTIONS: Record<string, Suggestion[]> = {
     S('ariadneSearch',   'query / limit',           '#164e63', null),
     S('hsdsSearch',      'query / limit',           '#134e4a', null),
     S('nhmSearch',       'query / limit',           '#5e6b2b', null),
+    S('mdsApiSearch',    'query / limit',           '#2c5a6b', null),
     S('gbifSearch',      'q / scientificName / …',  '#0f4c81', null),
     S('lldsSearch',      'query / limit',           '#92400e', null),
     S('mdsSearch',       'query / limit',           '#1e3a8a', null),

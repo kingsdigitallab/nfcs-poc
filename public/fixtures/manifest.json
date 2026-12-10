@@ -161,6 +161,9 @@
     "tyndale",
     "wordsworth"
   ],
+  "mdsApiSearch": [
+    "stonehenge"
+  ],
   "mdsSearch": [
     "amazon",
     "banner",
@@ -227,6 +230,9 @@
     "teapot",
     "thames",
     "wordsworth"
+  ],
+  "sparqlSearch": [
+    "default"
   ],
   "vaSearch": [
     "amazon",

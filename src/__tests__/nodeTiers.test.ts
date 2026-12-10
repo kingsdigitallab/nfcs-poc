@@ -75,7 +75,7 @@ describe('sidebar tiers', () => {
     'filterTransform', 'deduplicate',
     'quickView', 'imageView', 'htmlPreview',
     'jsonOutput',
-    'sparqlSearch',
+    'sparqlSearch', 'mdsApiSearch',
   ]
   const FULL_ADDS = [
     'geocoding', 'smartGeocoder', 'mergeByQID', 'quickNote', 'ollamaNode', 'ollamaField',

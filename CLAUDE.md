@@ -83,6 +83,7 @@ docker rmi nfcs-poc-app:previous && docker image prune -f && docker builder prun
 | `/gbif-proxy/*` | `https://api.gbif.org/*` (`gbif.ts` builds URLs + fetches; the 250 ms page throttle and 429 backoff live in `runGBIFNode.ts`) |
 | `/bnb-proxy/*` | `https://bnb.data.bl.uk/*` (British National Bibliography) |
 | `/mds-proxy/*` | `https://museumdata.uk/*` |
+| `/mds-api-proxy/*` | `https://api.museumdata.uk/*` (MDS Object Search API v2). The ONLY proxy that injects a credential: `bearerEnv: 'MDS_API_KEY'` → `Authorization: Bearer …` via `proxyHeaders(entry)`, read at call time. `MDS_API_KEY` is server-side (never `VITE_*`); in dev `vite.config.ts` copies it from `.env` into `process.env` with `loadEnv`. Not wired into Compose — the node is local-only until a deploy decision is made. |
 | `/reconcile-proxy/*` | `https://wikidata.reconci.link/*` (307 redirect strips CORS — proxy required) |
 | `/kcl-proxy/*` | `https://api.ai.create.kcl.ac.uk/*` (KCL OpenAI-compatible inference API) |
 | `/ollama/*` | `$OLLAMA_HOST` (default `http://localhost:11434`) |
@@ -202,7 +203,7 @@ files (`workflow-YYYY-MM-DD.json`; `.nfcs.json` is the SaveSearch saved-search f
 | `smgSearch` | `SMGSearchNode` | `/smg-proxy/*`. Science Museum Group collection. `smg.manifest` (IIIF) → ImageView — emitted **only when the object has digitised media** (`smg.thumbnail` present); SMG publishes an empty manifest (`canvases: []`) for the rest, and `recordNormalise` drops the manifest from old fixtures/saved searches the same way (gotcha 31). `smg.thumbnail` lives on `coimages.sciencemuseumgroup.org.uk`, which sends no CORS header → the AI nodes fetch it via `/image-proxy`. Fixture mode supported. Thin config over `BackboneSearchNode` (searchType body row switches endpoint). |
 | `vaSearch` | `VASearchNode` | `/vam-proxy/*`. V&A collection (API v2). Filters: images only, object type, year made from/to. `vam.manifest`, `vam.iiifImageBase`, `vam.thumbnail`. `vam.iiifImageBase` is a bare IIIF Image API base (404s if opened as-is — gotcha 30); 273 of the 1,105 fixture records have a base but no manifest, and ImageView's IIIF picker lists them as single-image entries. Thin config over `BackboneSearchNode`. |
 | *(removed)* `adsSearchAdvanced`, `adsLibrarySearch` | — | Removed Oct 2026 (Cloudflare-blocked). ADS records come via ARIADNESearch (Contributor = "Archaeology Data Service"). Old workflows containing them load with a warning; the `ads.*` record namespace is kept. |
-| `mdsSearch` | `MDSSearchNode` | `/mds-proxy`. Two-step HTML scraper. Capped at 200 (amber status text). Thin config over `BackboneSearchNode`. |
+| `mdsSearch` | `MDSSearchNode` | `/mds-proxy`. Two-step HTML scraper. Fetches `min(total, limit, 1000)` (`MDS_VIEW_MAX` in `mds.ts`; amber status text when capped — there is no 200 cap in the code, older notes were wrong). The keyed JSON alternative is `mdsApiSearch` (Experimental). Thin config over `BackboneSearchNode`. |
 
 ### Gathering (TaDiRAH: Capture > Gathering)
 | Key | Component | Notes |
@@ -262,10 +263,11 @@ files (`workflow-YYYY-MM-DD.json`; `.nfcs.json` is the SaveSearch saved-search f
 | `saveSearch` | `SaveSearchNode` | Save records + metadata to `.nfcs.json`. |
 | `loadSavedSearch` | `LoadSavedSearchNode` | Replay a `.nfcs.json` saved search; shows provenance metadata and per-source record counts. |
 
-### Experimental (alpha — collapsed by default; `sparqlSearch` from Intermediate tier, `frameSenseSource` Full only)
+### Experimental (alpha — collapsed by default; `sparqlSearch` and `mdsApiSearch` from Intermediate tier, `frameSenseSource` Full only)
 | Key | Component | Notes |
 |-----|-----------|-------|
 | `sparqlSearch` | `SparqlSearchNode` | `#4c1d95`. Wikidata SPARQL search via `/wdqs-proxy`. Two modes: **Builder** (instance-of picker with subclasses toggle, property-filter rows over `PROPERTY_GROUPS` — Q-id value → exact triple, text → CONTAINS filter — output-column checkboxes, live read-only query preview; `buildSparqlQuery` in `sparqlQueryBuilder.ts` is the ONLY generator) and **Raw SPARQL** (escape hatch; hand edits set `builderCustom`, any builder change regenerates over them). Keyword row seeds a `wikibase:mwapi` EntitySearch in builder mode AND names fixtures; ✨ NL assist (KCL arc:lite, SmartFilter call pattern, KCL_API_KEY_NODES member) translates plain English → SPARQL, landing in Raw mode with an explanation for review before running; wirable `query`/`limit` handles at the shell contract offsets (51/78); a query without LIMIT gets the limit row appended. Bindings → `sparql.*` namespace; `?item`/`?itemLabel`/`?itemDescription` → id/title/description; `_qid` written for WikidataEnrich/MergeByQID; WKT `Point(lon lat)` → map coordinates. Fixture: `sparqlSearch-default.json` (Turner paintings). |
+| `mdsApiSearch` | `MdsApiSearchNode` | Display name **MDS Object Search**. Museum Data Service Object Search API (`GET /mds-api-proxy/api/v2/search`, spec at `https://api.museumdata.uk/api/spec`) — alternative to the `mdsSearch` scraper, which is unchanged. Thin config over `BackboneSearchNode`; **no apiKey row or handle** (key is server-side, see the proxy table). Bespoke runner `runMdsApiNode.ts` (NHM pattern: `from`/`size` paging, `stats.total`, first page = total probe, 250 ms pacing, Fetch all capped at 1,000 — the API terms allow interactive search only). Verified live (Nov 2026): `size` is clamped to 100; `summary.pid` is the website `/objects/{uuid}` UUID (`@admin.uuid` is a DIFFERENT id — never use it); a no-match search omits `data` entirely (not an error — `stats` marks a real reply); `collection` and `data_use_licence` are exact, case-sensitive keywords, so the runner first resolves a typed collection through `autocomplete=collection:<text>` (case-insensitive word prefix; `pickCollection` — exact wins, then a sole candidate, else an error naming the candidates) and writes the exact name back to `data.collection`; then Collection / Licence (select over `MDS_LICENCES`) / Public images only go through `filter=field:((value))` (double parentheses keep commas in names literal) and only Object name is a full-text `field=` query; an empty query with no filter is refused. 401/403 → "set MDS_API_KEY". Adapter `mdsApiAdapter.ts` reuses `_source: 'mds'`, `id = mds:{uuid}` and the `mds.*` namespace (+ `pid`, `objectNumber` from `@admin.id`, `technique`, `creditLine`, `licence`, `licenceUrl`, `imagesAvailable`, `dataSource`) so both MDS nodes look alike downstream; licence + museum must stay on records (API terms). Search results carry no image URLs. Not in QuickStart's planner lists. |
 | `evaluatorNode` | `EvaluatorNode` | `#3f3f46`. LLM-as-judge, runnable. Scores a `candidateField` against a `referenceField` on the **same record** using an ARC model at **temperature 0** for repeatability. Per-criterion scoring only (never one aggregate score) — built-in rubric presets (Extraction agreement, Interpretive agreement, Rubric-from-note). Template tokens: `{{__reference}}`, `{{__candidate}}`. Writes `record.eval = {scores, reasons, raw, status}` + flat `eval_c*` columns. Shows judge-vs-human agreement readout when a human score field is present. Tolerant JSON parsing — never throws; sets `status: 'parse_error'` on bad output. Requires KCL API key. |
 
 Experimental nodes carry `alpha: true` in `SIDEBAR_ITEMS`. The group renders with an amber left-border
@@ -285,12 +287,12 @@ per tier** — when you move or add a node, change the test list and this table 
 | Tier | Contains |
 |---|---|
 | Basic | `param`, `comment`, all ten Discovering sources, `localFileSource`, `sampleDataSource`, `kclNode`, `kclField`, `kclOutput`, `fieldDistribution`, `sourceProfile`, `tableOutput`, `mapOutput`, `timelineView`, `citation`, `export`, `saveSearch`, `loadSavedSearch` |
-| Intermediate | Basic + `quickStart`, `localFolderSource`, `urlFetch`, `htmlSection`, `xmlSection`, `reconciliation`, `wikidataEnrich`, `filterTransform`, `deduplicate`, `quickView`, `imageView`, `htmlPreview`, `jsonOutput`, `sparqlSearch` |
+| Intermediate | Basic + `quickStart`, `localFolderSource`, `urlFetch`, `htmlSection`, `xmlSection`, `reconciliation`, `wikidataEnrich`, `filterTransform`, `deduplicate`, `quickView`, `imageView`, `htmlPreview`, `jsonOutput`, `sparqlSearch`, `mdsApiSearch` |
 | Full | everything: + `geocoding`, `smartGeocoder`, `mergeByQID`, `quickNote`, `ollamaNode`, `ollamaField`, `ollamaOutput`, `smartFilter`, `spatialFilter`, `evaluatorNode`, `comparisonReport`, `frameSenseSource` |
 
 **Display names vs type keys.** A few nodes have plain-English labels that differ from their type key:
 `param` → **Search Parameter**, `kclNode` → **AI Inference**, `kclField` → **AI Inference (by field)**,
-`kclOutput` → **AI Inference Output**, `filterTransform` → **Filter and Transform**, `timelineView` → **Timeline**.
+`kclOutput` → **AI Inference Output**, `mdsApiSearch` → **MDS Object Search**, `filterTransform` → **Filter and Transform**, `timelineView` → **Timeline**.
 The palette, canvas header titles, `ConnectionSuggestions` (labels looked up from `SIDEBAR_ITEMS`, never
 hardcoded), `TADIRAHMapping`, `SourceProfile` suggestion chips and the Assistant system prompt all use the display
 names. Type keys are serialised and never change. The Assistant prompt lives in `src/config/assistantPrompt.ts`
@@ -440,7 +442,7 @@ type NodeRunner = (
 2. `TransformOp` discriminated union — replace entire op on type change; never patch.
 3. `TableOutputNode` fingerprint `useRef` — prevents infinite loop; do not remove.
 4. `allFlatColumns` needs `isReconciledValue` check — else reconciled columns excluded.
-5. MDS capped at 200 by design. (The ADS nodes and their 50-record cap were removed Oct 2026; ADS records arrive via ARIADNESearch.)
+5. MDS scraper ceiling is `MDS_VIEW_MAX` = 1,000 per search (not 200). (The ADS nodes and their 50-record cap were removed Oct 2026; ADS records arrive via ARIADNESearch.)
 6. `LocalFolderSourceNode` `dirHandle` in `useRef` — lost on page refresh.
 7. OllamaNode vision: never put base64 data URL in `{{content}}`; use `images:[]` and blank the content substitution.
 8. pdfjs worker must stay on CDN (`unpkg.com/pdfjs-dist@{version}/build/pdf.worker.min.mjs`) — local import breaks Vite.

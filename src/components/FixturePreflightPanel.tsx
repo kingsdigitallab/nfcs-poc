@@ -27,6 +27,7 @@ const PREFLIGHT_SERVICES = [
   { nodeType: 'vaSearch',        label: 'V&A',       extra: {} },
   { nodeType: 'hsdsSearch',      label: 'HSDS',      extra: {} },
   { nodeType: 'nhmSearch',       label: 'NHM',       extra: {} },
+  { nodeType: 'mdsApiSearch',    label: 'MDS API',   extra: {} },
 ] as const
 
 const DEFAULT_TERMS = 'roman coin\nstonehenge\nwordsworth'

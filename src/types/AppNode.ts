@@ -31,6 +31,7 @@ import type { EuropeanaSearchNodeData }    from '../nodes/EuropeanaSearchNode'
 import type { ARIADNESearchNodeData }      from '../nodes/ARIADNESearchNode'
 import type { HSDSSearchNodeData }         from '../nodes/HSDSSearchNode'
 import type { NHMSearchNodeData }          from '../nodes/NHMSearchNode'
+import type { MdsApiSearchNodeData }       from '../nodes/MdsApiSearchNode'
 import type { BodleianSearchNodeData }     from '../nodes/BodleianSearchNode'
 import type { FieldDistributionNodeData }  from '../nodes/FieldDistributionNode'
 import type { TimelineOutputNodeData }     from '../nodes/TimelineOutputNode'
@@ -90,6 +91,7 @@ export type AppNode =
   | Node<ARIADNESearchNodeData>
   | Node<HSDSSearchNodeData>
   | Node<NHMSearchNodeData>
+  | Node<MdsApiSearchNodeData>
   | Node<BodleianSearchNodeData>
   | Node<FieldDistributionNodeData>
   | Node<TimelineOutputNodeData>
