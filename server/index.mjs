@@ -15,6 +15,7 @@ import { fileURLToPath } from 'url'
 import { dirname, join } from 'path'
 import {
   PROXY_TABLE,
+  proxyHeaders,
   lldsSearchMiddleware,
   urlProxyMiddleware,
   imageProxyMiddleware,
@@ -35,7 +36,7 @@ const app = express()
 const stripEncoding = proxyReq => proxyReq.removeHeader('accept-encoding')
 
 for (const entry of PROXY_TABLE) {
-  const extraHeaders = entry.headers
+  const extraHeaders = proxyHeaders(entry)
   app.use(entry.prefix, createProxyMiddleware({
     target:       entry.target,
     changeOrigin: true,

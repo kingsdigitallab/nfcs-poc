@@ -434,7 +434,7 @@ export function imageProxyMiddleware(req, res, next) {
 
 // ── Proxy table ───────────────────────────────────────────────────────────────
 /**
- * All 15 simple reverse-proxy routes, described as data.
+ * All 16 simple reverse-proxy routes, described as data.
  *
  * @property prefix   - Path prefix matched on the incoming request.
  * @property target   - Upstream origin URL.
@@ -444,6 +444,12 @@ export function imageProxyMiddleware(req, res, next) {
  *                      because Express strips the prefix before calling the
  *                      createProxyMiddleware handler.
  * @property headers  - Optional headers added to every outbound request.
+ * @property bearerEnv - Optional NAME of an environment variable holding an
+ *                      API key. When set (and the variable is non-empty) the
+ *                      proxy adds `Authorization: Bearer <value>` server-side,
+ *                      so the key never reaches the browser bundle, node data
+ *                      or saved workflows. Read through proxyHeaders(), never
+ *                      at import time (Vite loads .env after this module).
  *
  * OLLAMA_HOST: defaults to http://localhost:11434 in dev; set the env var
  * in docker-compose.yml or .env to reach a remote Ollama instance.
@@ -465,6 +471,16 @@ export const PROXY_TABLE = [
     prefix:  '/mds-proxy',
     target:  'https://museumdata.uk',
     rewrite: path => path.replace(/^\/mds-proxy/, ''),
+  },
+  {
+    // Museum Data Service Object Search API (v2, JSON). Requires a Search API
+    // key sent as a Bearer token; it lives in MDS_API_KEY (server-side only —
+    // deliberately NOT a VITE_* variable) and is attached here.
+    prefix:    '/mds-api-proxy',
+    target:    'https://api.museumdata.uk',
+    rewrite:   path => path.replace(/^\/mds-api-proxy/, ''),
+    headers:   { 'Accept': 'application/json' },
+    bearerEnv: 'MDS_API_KEY',
   },
   {
     prefix:  '/reconcile-proxy',
@@ -565,6 +581,20 @@ export const PROXY_TABLE = [
   },
 ]
 
+// ── Outbound headers (static + server-side credential) ───────────────────────
+
+/**
+ * The headers to add to an outbound request for a PROXY_TABLE entry: its
+ * static `headers` plus, when `bearerEnv` names a non-empty environment
+ * variable, an Authorization header. Returns undefined when there are none.
+ * Evaluated at call time so a key loaded after import is still picked up.
+ */
+export function proxyHeaders(entry, env = process.env) {
+  const key = entry.bearerEnv ? (env[entry.bearerEnv] ?? '').trim() : ''
+  if (!entry.headers && !key) return undefined
+  return { ...(entry.headers ?? {}), ...(key ? { Authorization: `Bearer ${key}` } : {}) }
+}
+
 // ── Vite proxy config builder ─────────────────────────────────────────────────
 
 /**
@@ -578,11 +608,12 @@ export const PROXY_TABLE = [
 export function makeViteProxyConfig() {
   const config = {}
   for (const entry of PROXY_TABLE) {
+    const headers = proxyHeaders(entry)
     config[entry.prefix] = {
       target:       entry.target,
       changeOrigin: true,
       rewrite:      entry.rewrite,
-      ...(entry.headers ? { headers: entry.headers } : {}),
+      ...(headers ? { headers } : {}),
       configure(proxy) {
         proxy.on('proxyReq', proxyReq => proxyReq.removeHeader('accept-encoding'))
       },
